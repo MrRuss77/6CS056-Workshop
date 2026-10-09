@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title') - Training Institute</title>
+</head>
+<body>
+    <nav>
+        <a href="/students">Students</a> |
+        <a href="/courses">Courses</a>
+    </nav>
+    <hr>
+
+    @if(session('success'))
+        <p style="color:green">{{ session('success') }}</p>
+    @endif
+
+    @if($errors->any())
+        <div style="color:red">
+            <h3>Please fix the following errors:</h3>
+            <ul>
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    @yield('content')
+</body>
+</html>
