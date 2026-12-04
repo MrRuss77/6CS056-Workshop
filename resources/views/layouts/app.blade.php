@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,9 +8,23 @@
 </head>
 <body>
     <nav>
-        <a href="/students">Students</a> |
-        <a href="/courses">Courses</a>
+        @guest
+            <a href="{{ route('register') }}">Register</a> |
+            <a href="{{ route('login') }}">Login</a>
+        @endguest
+
+        @auth
+            <a href="/students">Students</a> |
+            <a href="/courses">Courses</a> |
+
+            <form action="{{ route('logout') }}" method="POST"
+                  style="display:inline;">
+                @csrf
+                <button type="submit">Logout</button>
+            </form>
+        @endauth
     </nav>
+
     <hr>
 
     @if(session('success'))
