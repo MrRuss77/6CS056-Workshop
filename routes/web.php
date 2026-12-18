@@ -3,6 +3,8 @@
 use App\Models\Course;
 use App\Models\Student;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CourseController;
+use App\Http\Controllers\StudentController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Gate;
@@ -51,16 +53,14 @@ Route::middleware('auth')->group(function () {
        Students are shared by all users
     ===================================== */
 
-    // Display all students
-    Route::get('/students', function () {
+    // Display the Student page (students are loaded with Fetch)
+    Route::get('/students', [StudentController::class, 'index'])
+        ->name('students.index');
 
-        $students = Student::all();
-
-        return view('student.list', [
-            'students' => $students
-        ]);
-
-    })->name('students.index');
+    // Student data for search + pagination (JSON).
+    // Must be defined before /students/{id} so "data" is not treated as an id.
+    Route::get('/students/data', [StudentController::class, 'data'])
+        ->name('students.data');
 
 
     // Show create student form
@@ -175,6 +175,12 @@ Route::middleware('auth')->group(function () {
         ]);
 
     })->name('courses.index');
+
+
+    // Search courses (JSON).
+    // Must be defined before /courses/{id} so "search" is not treated as an id.
+    Route::get('/courses/search', [CourseController::class, 'search'])
+        ->name('courses.search');
 
 
     // Show create course form
