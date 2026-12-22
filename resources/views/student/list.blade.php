@@ -2,42 +2,59 @@
 @section('title', 'Students')
 
 @section('content')
-<h1>Students</h1>
+<section>
+    <div class="mb-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <p class="text-sm font-semibold uppercase tracking-[0.16em] text-blue-700">People and enrolment</p>
+            <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Students</h1>
+            <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Find student records and keep contact information current.</p>
+        </div>
+        <a href="/students/create" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+            <span aria-hidden="true" class="text-lg leading-none">+</span>
+            Add student
+        </a>
+    </div>
 
-<a href="/students/create">Create Student</a>
-<br><br>
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-200 p-4 sm:p-5">
+            <label for="student-search" class="mb-2 block text-sm font-semibold text-slate-700">Search students</label>
+            <div class="relative max-w-xl">
+                <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400" aria-hidden="true">⌕</span>
+                <input type="search" id="student-search" placeholder="Search by name, email, or phone..." autocomplete="off"
+                       class="block w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100">
+            </div>
+        </div>
 
-<div class="form-group">
-    <label for="student-search">Search Students</label>
-    <input
-        type="search"
-        id="student-search"
-        placeholder="Search students..."
-        autocomplete="off"
-    >
-</div>
+        <p id="student-error" role="alert" class="m-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700" hidden></p>
 
-<p id="student-error" style="color:red" hidden></p>
-<br>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[680px] border-collapse text-left text-sm">
+                <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <tr>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3.5">ID</th>
+                        <th scope="col" class="px-4 py-3.5">Student</th>
+                        <th scope="col" class="px-4 py-3.5">Email</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3.5">Phone</th>
+                        <th scope="col" class="whitespace-nowrap px-4 py-3.5">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="student-table-body" class="divide-y divide-slate-100">
+                    {{-- Students will be loaded using Fetch API --}}
+                </tbody>
+            </table>
+        </div>
 
-<table border="1" cellpadding="10">
-    <thead>
-        <tr>
-            <th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Actions</th>
-        </tr>
-    </thead>
-    <tbody id="student-table-body">
-        {{-- Students will be loaded using Fetch API --}}
-    </tbody>
-</table>
-
-<br>
-
-<div id="student-pagination">
-    <button type="button" id="student-previous" disabled>Previous</button>
-    <span id="student-page">Page 1</span>
-    <button type="button" id="student-next">Next</button>
-</div>
+        <div id="student-pagination" class="flex flex-col gap-3 border-t border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <p id="student-page" class="order-first text-center text-sm font-medium text-slate-600 sm:order-none sm:text-left">Page 1</p>
+            <div class="flex justify-between gap-3 sm:justify-end">
+                <button type="button" id="student-previous" disabled
+                        class="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-40">Previous</button>
+                <button type="button" id="student-next"
+                        class="inline-flex min-h-10 items-center justify-center rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-40">Next</button>
+            </div>
+        </div>
+    </section>
+</section>
 
 <script>
 // Pagination state.
@@ -121,7 +138,7 @@ function renderStudents(data) {
     if (data.students.length === 0) {
         studentTableRows = `
             <tr>
-                <td colspan="5">No students found.</td>
+                <td colspan="5" class="px-4 py-10 text-center text-sm text-slate-500">No students found.</td>
             </tr>
         `;
 
@@ -132,20 +149,21 @@ function renderStudents(data) {
 
     data.students.forEach(student => {
         studentTableRows += `
-            <tr>
-                <td>${escapeHtml(student.id)}</td>
-                <td>${escapeHtml(student.name)}</td>
-                <td>${escapeHtml(student.email)}</td>
-                <td>${escapeHtml(student.phone)}</td>
-                <td>
-                    <a href="/students/${escapeHtml(student.id)}">View</a>
-                    <a href="/students/${escapeHtml(student.id)}/edit">Edit</a>
-                    <form action="/students/${escapeHtml(student.id)}" method="POST" style="display:inline"
-                          onsubmit="return confirm('Delete this student?')">
+            <tr class="transition hover:bg-slate-50">
+                <td class="whitespace-nowrap px-4 py-3.5 text-slate-500">${escapeHtml(student.id)}</td>
+                <td class="whitespace-nowrap px-4 py-3.5 font-semibold text-slate-900">${escapeHtml(student.name)}</td>
+                <td class="whitespace-nowrap px-4 py-3.5 text-slate-600">${escapeHtml(student.email)}</td>
+                <td class="whitespace-nowrap px-4 py-3.5 text-slate-600">${escapeHtml(student.phone)}</td>
+                <td class="whitespace-nowrap px-4 py-3.5">
+                    <div class="flex items-center gap-3">
+                    <a class="font-semibold text-blue-700 hover:text-blue-900" href="/students/${escapeHtml(student.id)}">View</a>
+                    <a class="font-semibold text-slate-600 hover:text-slate-900" href="/students/${escapeHtml(student.id)}/edit">Edit</a>
+                    <form action="/students/${escapeHtml(student.id)}" method="POST" onsubmit="return confirm('Delete this student?')">
                         <input type="hidden" name="_token" value="${escapeHtml(csrfToken)}" autocomplete="off">
                         <input type="hidden" name="_method" value="DELETE">
-                        <button type="submit">Delete</button>
+                        <button type="submit" class="font-semibold text-rose-700 hover:text-rose-900">Delete</button>
                     </form>
+                    </div>
                 </td>
             </tr>
         `;
